@@ -1,75 +1,45 @@
-# Ce projet est un TCG sous forme de site
-    Il contiendra :
-        - Une partie dans laquelle l'utilisateur pourra se connecter à son compte
-        - Des cartes à tirer avec le temps
-        - Des boosters de 5 cartes
-        - Un marché pour trade entre les utilisateurs
-        - Un système d'évolutions des cartes en fonction de ses réussites (on verra les critères après)
-        - Une vitrine que les utilisateurs pourront se servir pour exhiber leurs meilleures cartes
+# TCG L2 Info
 
-# Ce qui a été ajouté jusqu'à lors :
-    - La page de connexion (inscription + login)
-    - La page d'accueil
-        - L'affichage des boosters avec le timer qui diminue (6 boosters max, 5 cartes / booster)
-        - Les boutons menant à :
-            - La boutique
-            - La collection
-            - Les échanges
-            - Le marché
-            - Le classement
-            - L'ouverture des boosters (1 par 1 ou tout d'un coup)
-    - La boutique (achat de packs)
-    - La collection de chaque joueur
-    - Les échanges entre joueurs (créer, accepter, annuler)
-    - Le marché (mise en vente, achat, enchères)
-    - Le classement
-    - Le système de RAM
-        - Récompense quotidienne
-        - Recyclage des cartes
-        - Quiz avec récompenses
-    - Les raretés, tirées selon des taux de drop dans les boosters :
-        - Vulgaris (85 %)
-        - Insolitus (11,5 %)
-        - Rarus (2,5 %)
-        - Eximius (0,6 %)
-        - Legendarius (0,31 %)
-        - Mythicus (0,08 %)
-        - Arcanus (0,01 %)
-    - Une pénalité de drop après le quiz RAM, pendant 15 minutes :
-        - Mauvaise réponse (-10 %) : plus aucune carte Rarus ou plus rare dans les boosters ouverts
-        - Triche, sortie d'onglet (-30 %) : uniquement des cartes Vulgaris
+Jeu de cartes à collectionner de la promo : boosters, boutique, marché aux enchères, échanges, quiz RAM, classement.
 
-# Comment lancer le projet :
-    - Installer les dépendances :
-        npm install
-    - Lancer le serveur :
-        npm start
-    - Aller sur http://localhost:3000
-    - (Optionnel) Lancer le watcher dans un autre terminal :
-        node watcher.js
-        - Il surveille le dossier Image_TCG/cards
-        - Chaque nouvelle image ajoutée devient automatiquement une carte dans data/cards.json
-          avec une rareté et des stats tirées au hasard (taux différents de ceux des boosters)
+**Architecture** : serveur **Node/Express + SQLite** (toute la logique de jeu) + front **React/Vite** avec les composants **[ReactBits](https://reactbits.dev)**.
+Un seul service sert l'API, le front et les images : une seule origine (cookies, CSP et CSRF simples).
 
-# Comment est organisé le projet :
-    - data/ : les données (cards.json, users.json, market.json, trades.json)
-    - Image_TCG/cards/ : les images des cartes
-    - public/ : les pages du site (HTML) et leurs styles (css/)
-    - server.js : le serveur Express et toute l'API
-    - watcher.js : l'ajout automatique des nouvelles cartes
-    - Cartes_description.txt : ce qui définit une carte
-        - Une rareté (qui évoluera par la suite)
-        - Un rang d'apparition
-        - Le nom de la personne
-        - Une image
-        - Une valeur de base
+```
+server/   API Express, SQLite, sessions, logique de jeu, tests
+client/   Appli React (Vite) + src/reactbits/ (composants ReactBits)
+data/     cards.json — catalogue des cartes (lu par le serveur uniquement)
+Image_TCG/  images des cartes
+tools/    watcher.js (génération de cards.json), check-cards.js
+```
 
-# Ce qu'il faut implémenter :
-    - La vitrine pour exhiber ses meilleures cartes
-    - Le système d'évolution des cartes
+## Développement
+```bash
+npm install
+npm run dev          # API sur :3000, front sur http://localhost:5173
+npm test             # tests serveur + parcours complet de l'interface (jsdom)
+npm run check:cards  # vérifie cards.json et les images
+```
 
-# Propostition de Jorlui :
-    - Quand une carte est révélée, un son particulier en ressort
+## Production
+```bash
+npm install && npm run build
+NODE_ENV=production DB_PATH=/data/tcg.db node server/src/index.js
+```
+ou via Docker (`Dockerfile`) / Render (`render.yaml`). **GitHub Pages ne peut pas héberger ce projet** (pas de serveur) :
+désactiver Pages dans *Settings → Pages*. Hébergeurs adaptés : Render, Railway, Fly.io, un VPS.
+La base SQLite doit être sur un **volume persistant** (`DB_PATH`) et sauvegardée.
 
-# Proposition de Philéas :
-    - Ajouter un effet ou une petite animation en fonction de la rareté de la carte
+## Ajouter un composant ReactBits
+Copier `src/content/<Catégorie>/<Nom>/` du dépôt [react-bits](https://github.com/DavidHDev/react-bits) dans `client/src/reactbits/`
+(variante JS + CSS), ou : `npx shadcn@latest add @react-bits/<Nom>-JS-CSS` depuis `client/`. Licence : MIT + Commons Clause.
+
+## Ajouter des cartes
+Déposer l'image dans `Image_TCG/cards/`, lancer `node tools/watcher.js` (ou éditer `data/cards.json`), puis `npm run check:cards`.
+
+## Sécurité
+Voir [SECURITY.md](SECURITY.md).
+
+## Migration depuis l'ancienne version (site statique)
+Supprimer les anciens fichiers : `404.html codex.html collection.html index.html login.html market.html ranking.html shop.html trades.html css/ js/ watcher.js`.
+Les anciens comptes (stockés dans le `localStorage` de chaque navigateur) ne sont pas migrables : il faut se réinscrire.

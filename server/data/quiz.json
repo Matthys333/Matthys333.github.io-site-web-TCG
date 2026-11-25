@@ -1,0 +1,246 @@
+{
+  "standard": [
+    {
+      "id": "std_1",
+      "q": "En C, quelle fonction alloue dynamiquement de la mémoire sur le tas ?",
+      "options": [
+        "malloc()",
+        "sizeof()",
+        "strcpy()"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "std_2",
+      "q": "Quelle structure de données suit le principe FIFO (First In, First Out) ?",
+      "options": [
+        "La pile (Stack)",
+        "La file (Queue)",
+        "L'arbre couvrant"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "std_3",
+      "q": "Quelle est la complexité moyenne d'accès par clé dans une table de hachage ?",
+      "options": [
+        "O(1)",
+        "O(log n)",
+        "O(n)"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "std_4",
+      "q": "Quel code HTTP correspond à une ressource interdite d'accès ?",
+      "options": [
+        "201 Created",
+        "403 Forbidden",
+        "404 Not Found"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "std_5",
+      "q": "En SQL, quelle clause permet d'effectuer une jointure entre deux tables ?",
+      "options": [
+        "JOIN",
+        "MERGE",
+        "BIND"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "std_6",
+      "q": "Quelle commande Git permet de créer une nouvelle branche et de se placer dessus ?",
+      "options": [
+        "git checkout -b nom_branche",
+        "git stash pop",
+        "git fetch --all"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "std_7",
+      "q": "Dans un arbre binaire de recherche équilibré de n nœuds, quelle est la hauteur approximative ?",
+      "options": [
+        "log2(n)",
+        "n²",
+        "n / 2"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "std_8",
+      "q": "Quel protocole réseau résout une adresse IP à partir d'une adresse MAC sur un réseau local ?",
+      "options": [
+        "ARP",
+        "SMTP",
+        "FTP"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "std_9",
+      "q": "En langage C, quel opérateur permet d'obtenir l'adresse mémoire d'une variable ?",
+      "options": [
+        "&",
+        "*",
+        "->"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "std_10",
+      "q": "Quelle commande Linux permet d'afficher les permissions et détails des fichiers d'un dossier ?",
+      "options": [
+        "ls -la",
+        "pwd -f",
+        "cat -z"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "std_11",
+      "q": "Quelle structure est la plus adaptée pour implémenter un parcours en largeur (BFS) d'un graphe ?",
+      "options": [
+        "Une file (Queue)",
+        "Une pile (Stack)",
+        "Un tas binaire"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "std_12",
+      "q": "Quel port TCP est utilisé par défaut pour le protocole SSH ?",
+      "options": [
+        "22",
+        "80",
+        "443"
+      ],
+      "answer": 0
+    }
+  ],
+  "hardcore": [
+    {
+      "id": "hrd_1",
+      "q": "En C (LP64), que vaut sizeof(void*) et que provoque le déréférencement d'un pointeur libéré (dangling pointer) ?",
+      "options": [
+        "8 octets ; un comportement indéfini (Undefined Behavior)",
+        "4 octets ; une exception garantie à la compilation",
+        "8 octets ; un retour automatique à NULL"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "hrd_2",
+      "q": "Quelle condition est indispensable (avec exclusion mutuelle, rétention/attente et non-préemption) pour qu'un interblocage (deadlock) apparaisse ?",
+      "options": [
+        "Attente circulaire (circular wait) dans le graphe d'allocation",
+        "Ordonnancement Round-Robin avec quantum inférieur à 5 ms",
+        "Pagination à deux niveaux activée sur le noyau"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "hrd_3",
+      "q": "Dans un tas binaire (min-heap) stocké dans un tableau indexé à 0, à quel indice se trouve le fils droit du nœud i ?",
+      "options": [
+        "2 * i + 2",
+        "2 * i + 1",
+        "(i - 1) / 2"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "hrd_4",
+      "q": "En TCP, quel mécanisme permet de détecter la perte d'un segment avant l'expiration du RTO (Retransmission Timeout) ?",
+      "options": [
+        "Les 3 Duplicate ACKs (Fast Retransmit)",
+        "Le drapeau FIN envoyé par le routeur intermédiaire",
+        "L'incrément du champ TTL à chaque saut"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "hrd_5",
+      "q": "En SQL (ACID), quel niveau d'isolation autorise les lectures non reproductibles (non-repeatable reads) mais interdit les lectures sales (dirty reads) ?",
+      "options": [
+        "READ COMMITTED",
+        "READ UNCOMMITTED",
+        "SERIALIZABLE"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "hrd_6",
+      "q": "Pourquoi un arbre AVL ou Rouge-Noir garantit-il O(log n) en recherche là où un ABR simple peut dégénérer en O(n) ?",
+      "options": [
+        "Il maintient une contrainte d'équilibre limitant la hauteur à O(log n)",
+        "Il stocke tous les éléments dans un tableau contigu trié",
+        "Il supprime automatiquement les doublons à chaque insertion"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "hrd_7",
+      "q": "En C, quelle est la différence fondamentale entre 'const int *p' et 'int * const p' ?",
+      "options": [
+        "Le 1er interdit de modifier la valeur pointée ; le 2nd interdit de modifier l'adresse dans p",
+        "Ils sont strictement équivalents selon le standard ISO C11",
+        "Le 1er alloue sur la pile ; le 2nd alloue sur le tas"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "hrd_8",
+      "q": "Quelle est la complexité temporelle d'un tri fusion (Merge Sort) dans le pire des cas et son empreinte mémoire auxiliaire ?",
+      "options": [
+        "O(n log n) en temps et O(n) en espace auxiliaire",
+        "O(n²) en temps et O(1) en espace auxiliaire",
+        "O(n log n) en temps et O(1) en espace auxiliaire"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "hrd_9",
+      "q": "Dans un système de fichiers Unix/Linux, que contient l'inode d'un fichier ?",
+      "options": [
+        "Les métadonnées (droits, taille, propriétaire, pointeurs vers blocs) mais pas le nom du fichier",
+        "Le nom du fichier et le chemin absolu complet depuis '/'",
+        "Uniquement l'adresse physique du premier secteur disque"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "hrd_10",
+      "q": "Lorsqu'un processus appelle fork() sous Linux avec Copy-On-Write (COW), quand la copie physique d'une page mémoire a-t-elle lieu ?",
+      "options": [
+        "Uniquement lorsqu'un des processus tente d'écrire sur cette page",
+        "Dès l'appel système fork() pour toutes les pages du père",
+        "Uniquement lors de l'appel à exit()"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "hrd_11",
+      "q": "En algèbre relationnelle / SQL, qu'est-ce qu'une dépendance fonctionnelle transitive (X -> Y et Y -> Z) empêche en 3NF ?",
+      "options": [
+        "La dépendance d'un attribut non-clé vis-à-vis d'une clé via un autre attribut non-clé",
+        "L'utilisation de clés étrangères référençant une clé primaire composite",
+        "La création d'index composites sur deux colonnes"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "hrd_12",
+      "q": "Dans l'algorithme de Dijkstra avec un graphe à poids positifs et une file de priorité binaire, quelle est sa complexité ?",
+      "options": [
+        "O((V + E) log V)",
+        "O(V * E) dans tous les cas",
+        "O(V + E) sans tri ni tas"
+      ],
+      "answer": 0
+    }
+  ]
+}

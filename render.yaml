@@ -1,0 +1,16 @@
+# Déploiement Render (Blueprint). Le disque persistant exige une offre payante : SQLite y est stocké.
+services:
+  - type: web
+    name: tcg-l2-info
+    runtime: docker
+    plan: starter
+    healthCheckPath: /healthz
+    disk:
+      name: tcg-data
+      mountPath: /data
+      sizeGB: 1
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DB_PATH
+        value: /data/tcg.db

@@ -1,24 +1,24 @@
 {
-  "name": "matthys333.github.io",
-  "version": "1.0.0",
-  "description": "Il contiendra :         - Une partie dans laquelle l'utilisateur pourra se connecter à son compte         - Des cartes à tirer avec le temps         - Des boosters de 5 cartes         - Un marché pour trade entre les utilisateurs         - Un système d'évolutions des cartes en fonction de ses réussites (on verra les critères après)         - Une vitrine que les utilisateurs pourront se servir pour exhiber leurs meilleures cartes",
-  "main": "server.js",
+  "name": "tcg-l2-info",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "server",
+    "client"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
-    "start": "node server.js"
+    "dev": "concurrently -n api,web -c blue,green \"npm run dev -w server\" \"npm run dev -w client\"",
+    "build": "npm run build -w client",
+    "start": "npm run start -w server",
+    "check:cards": "node tools/check-cards.js",
+    "audit": "npm audit --omit=dev",
+    "test": "npm test -w server && npm run test:e2e -w client"
   },
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/Matthys333/Matthys333.github.io.git"
-  },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
-  "bugs": {
-    "url": "https://github.com/Matthys333/Matthys333.github.io/issues"
-  },
-  "homepage": "https://github.com/Matthys333/Matthys333.github.io#readme",
-  "dependencies": {
-    "express": "^5.3.0"
+  "devDependencies": {
+    "concurrently": "^9.0.0"
   }
 }
