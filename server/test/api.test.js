@@ -229,3 +229,14 @@ test('erreurs : pas de fuite d’information interne', async () => {
   const bad = await c.call('POST', '/api/ram/recycle', undefined);
   assert.ok(bad.status >= 400 && bad.status < 500);
 });
+
+test('logo et images de cartes sont servis (types MIME image/png)', async () => {
+  const { cards } = await import('../src/catalog.js');
+  const img = await fetch(base + cards[0].image);
+  assert.equal(img.status, 200); assert.match(img.headers.get('content-type'), /^image\//);
+  if (fs.existsSync(new URL('../../client/dist/index.html', import.meta.url))) { // front buildé (CI : après `npm run build`)
+    const logo = await fetch(base + '/logo_carte.png');
+    assert.equal(logo.status, 200); assert.equal(logo.headers.get('content-type'), 'image/png');
+    assert.ok(Number(logo.headers.get('content-length')) > 1000, 'logo non vide');
+  }
+});

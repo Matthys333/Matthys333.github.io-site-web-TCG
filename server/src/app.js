@@ -4,7 +4,7 @@ import express from 'express';
 import helmet from 'helmet';
 import cookieParser from 'cookie-parser';
 import rateLimit from 'express-rate-limit';
-import { config, ROOT } from './config.js';
+import { config } from './config.js';
 import { HttpError } from './errors.js';
 import { requireAuth } from './sessions.js';
 import { authRouter } from './routes/auth.js';
@@ -51,8 +51,6 @@ export function createApp() {
 
   // Images des cartes : fichiers statiques uniquement (pas de listing, pas de dotfiles)
   app.use('/Image_TCG', express.static(config.imagesDir, { maxAge: '7d', index: false, dotfiles: 'ignore', fallthrough: false }));
-
-  app.get('/logo_carte.png', (req, res) => res.sendFile(path.join(ROOT, 'logo_carte.png'), { maxAge: '7d' }));
 
   // ----------------------------- API -----------------------------
   const api = express.Router();

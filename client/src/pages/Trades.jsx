@@ -51,7 +51,7 @@ export default function Trades() {
             <div key={t.id} className="panel trade">
               <div className="trade-side"><span className="muted small">{t.username} donne</span><CardView card={give} /></div>
               <div className="trade-arrow">⇄</div>
-              <div className="trade-side"><span className="muted small">…contre</span><CardView card={want} qty={owned[want.id] ?? 0} /></div>
+              <div className="trade-side"><span className="muted small">…contre</span><CardView card={want} badge={owned[want.id] ? { text: `Possédée : x${owned[want.id]}` } : { text: 'Non possédée', color: '#8b949e' }} /></div>
               <div className="trade-action">
                 {mineT
                   ? <button className="btn small" onClick={() => act(() => api.post('/trades/cancel', { tradeId: t.id }), 'Offre annulée.')}>Annuler</button>

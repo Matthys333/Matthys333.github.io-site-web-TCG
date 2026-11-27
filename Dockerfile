@@ -16,7 +16,6 @@ COPY --from=build /app/server server
 COPY --from=build /app/client/dist client/dist
 COPY data data
 COPY Image_TCG Image_TCG
-COPY logo_carte.png .
 RUN mkdir -p /data && chown -R node:node /data
 USER node
 EXPOSE 3000

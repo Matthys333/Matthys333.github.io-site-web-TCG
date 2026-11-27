@@ -29,7 +29,7 @@ export default function Codex() {
         </div>
       </div>
       <div className="cards-grid">
-        {list.map(c => <CardView key={c.id} card={c} dim={!owned[c.id]} qty={owned[c.id]} />)}
+        {list.map(c => <CardView key={c.id} card={c} locked={!owned[c.id]} qty={owned[c.id]} />)}
       </div>
       {!list.length && <p className="muted">Aucune carte ne correspond.</p>}
     </>

@@ -49,7 +49,7 @@ export default function Shop() {
       <h2>⭐ Vitrine du jour <span className="muted small">— change dans {formatDuration(data.refreshAt - now)}</span></h2>
       <div className="cards-grid">
         {data.showcase.map(({ card, price }) => (
-          <CardView key={card.id} card={card} qty={data.collection[card.id] ?? 0}>
+          <CardView key={card.id} card={card} badge={data.collection[card.id] ? { text: `Possédée : x${data.collection[card.id]}` } : { text: 'NOUVEAU', color: '#3fb950' }}>
             <button className="btn primary small recycle" disabled={profile.ram < price} onClick={() => buy('/shop/card', { cardId: card.id })}>
               Acheter • 🪙 {price}
             </button>

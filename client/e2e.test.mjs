@@ -87,7 +87,7 @@ test('ouvrir un booster → révélation ReactBits (5 cartes retournables)', asy
   assert.ok($$('.tilted-card').length >= 5, 'composants TiltedCard rendus');
   click(byText('button', 'Tout révéler'));
   const done = await until(() => byText('button', 'Ajouter à ma collection'), 'bouton final');
-  assert.ok($$('.reveal-face .card-name').length === 5);
+  assert.ok($$('.reveal-face .tcg-card .card-name').length === 5);
   click(done);
   await until(() => !$('.reveal'), 'fermeture');
   assert.match(doc.body.textContent, /3\s*\/ 6/);
@@ -100,14 +100,14 @@ test('allocation RAM quotidienne', async () => {
 });
 
 test('Codex et Collection affichent les cartes', async () => {
-  await goto('Codex'); await until(() => $$('.cards-grid .card').length === 67, '67 cartes du codex');
-  await goto('Collection'); await until(() => /Ma collection/.test($('h1')?.textContent ?? '') && $$('.cards-grid .card').length >= 1, 'collection');
+  await goto('Codex'); await until(() => $$('.cards-grid .tcg-card').length === 67, '67 cartes du codex');
+  await goto('Collection'); await until(() => /Ma collection/.test($('h1')?.textContent ?? '') && $$('.cards-grid .tcg-card').length >= 1, 'collection');
   assert.match($('h1').textContent, /5 cartes/);
 });
 
 test('Boutique : 3 packs, 5 cartes en vitrine, achat d’un pack', async () => {
   await goto('Boutique');
-  await until(() => $$('.cards-grid .card').length === 5, 'vitrine');
+  await until(() => $$('.cards-grid .tcg-card').length === 5, 'vitrine');
   assert.equal($$('.odds').length, 3);
   click(byText('button', '15 RAM'));
   await until(() => $('.reveal'), 'révélation du pack');
