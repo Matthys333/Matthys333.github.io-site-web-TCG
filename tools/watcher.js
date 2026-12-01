@@ -1,7 +1,11 @@
-const fs = require('fs');
-const path = require('path');
+import fs from 'fs';
+import path from 'path';
+import { fileURLToPath } from 'url';
 
-const ROOT_DIR = __dirname;
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+const ROOT_DIR = path.resolve(__dirname, '..');
 const BASE_IMAGE_DIR = path.join(ROOT_DIR, 'Image_TCG');
 const WATCH_DIR = path.join(BASE_IMAGE_DIR, 'cards');
 const CARDS_FILE = path.join(ROOT_DIR, 'data', 'cards.json');
@@ -145,7 +149,6 @@ function startWatcher() {
     if (!filename) return;
     const fullPath = path.join(WATCH_DIR, filename);
 
-    // Debounce de 250 ms pour attendre la fin de l'écriture du fichier sur le disque
     if (pendingTimers.has(fullPath)) {
       clearTimeout(pendingTimers.get(fullPath));
     }

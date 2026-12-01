@@ -12,8 +12,6 @@ process.env.RATE_LIMIT_API = '100000';
 
 const { createApp } = await import('../src/app.js');
 const { db } = await import('../src/db.js');
-const { cards } = await import('../src/catalog.js');
-const { MEMORY } = await import('../src/game/constants.js');
 
 let server, base;
 before(async () => {
@@ -176,11 +174,43 @@ test('échanges : atomiques et vérifiés des deux côtés', async () => {
   assert.ok(colA[cb.id] >= 1);
 });
 
+test('quiz : la bonne réponse ne fuit jamais, une réponse ne vaut qu’une fois', async () => {
+  const c = await signup('Quizzer'); const uid = userId('Quizzer');
+  const start = await c.post('/api/quiz/start');
+  assert.equal(start.status, 200);
+  assert.ok(!JSON.stringify(start.data).match(/answer|isRight|correct/i));
+
+  const correctIndex = () => { const s = db.prepare('SELECT * FROM quiz_sessions WHERE user_id = ?').get(uid); const q = JSON.parse(fs.readFileSync('data/quiz.json')); const all = [...q.standard, ...q.hardcore]; const qq = all.find(x => x.id === s.pending_id); return JSON.parse(s.pending_order).indexOf(qq.answer); };
+
+  const ok = await c.post('/api/quiz/answer', { optionIndex: correctIndex() });
+  assert.equal(ok.data.correct, true); assert.equal(ok.data.reward, 5); assert.equal(ok.data.profile.ram, 65);
+  // Le client n'envoie jamais "isCorrect" : un faux champ est ignoré
+  const forged = await c.post('/api/quiz/answer', { optionIndex: (correctIndex() + 1) % 3, isCorrect: true });
+  assert.equal(forged.data.correct, false);
+  assert.ok(forged.data.profile.penalty.active);
+  assert.equal((await c.post('/api/quiz/answer', { optionIndex: 0 })).status, 400); // plus de question en cours
+  assert.equal(forged.data.profile.bestQuizStreak, 1);
+});
+
+test('quiz : plafond quotidien de RAM', async () => {
+  const c = await signup('Farmer'); const uid = userId('Farmer');
+  await c.post('/api/quiz/start');
+  const q = JSON.parse(fs.readFileSync('data/quiz.json')); const all = [...q.standard, ...q.hardcore];
+  let total = 0;
+  for (let i = 0; i < 100; i++) {
+    const s = db.prepare('SELECT * FROM quiz_sessions WHERE user_id = ?').get(uid);
+    const idx = JSON.parse(s.pending_order).indexOf(all.find(x => x.id === s.pending_id).answer);
+    const r = await c.post('/api/quiz/answer', { optionIndex: idx });
+    total += r.data.reward;
+    if (r.data.capped && r.data.reward === 0) break;
+  }
+  assert.equal(total, 300);
+});
+
 test('classement + fichiers sensibles non exposés', async () => {
   const c = await signup('Ranker');
   const r = await c.get('/api/ranking');
   assert.equal(r.status, 200); assert.ok(r.data.rankings.ram.length >= 1);
-  assert.ok(Array.isArray(r.data.rankings.memory)); assert.equal(r.data.rankings.quiz, undefined);
   for (const p of ['/data/cards.json', '/server/data/quiz.json', '/Image_TCG/../server/data/quiz.json', '/.env', '/server/data/test.db']) {
     const res = await fetch(base + p); assert.notEqual(res.status, 200, p);
     assert.ok(!(await res.text()).includes('card_'), p + ' ne doit pas exposer le catalogue brut');
@@ -209,172 +239,4 @@ test('logo et images de cartes sont servis (types MIME image/png)', async () => 
     assert.equal(logo.status, 200); assert.equal(logo.headers.get('content-type'), 'image/png');
     assert.ok(Number(logo.headers.get('content-length')) > 1000, 'logo non vide');
   }
-});
-
-// ============================ MEMORY ============================
-const vulgaris = cards.filter(c => c.rarete === 'vulgaris');
-/** Donne au joueur n cartes Vulgaris différentes, avec des valeurs de paire contrôlées par le test. */
-function giveVulgaris(name, values) {
-  const uid = userId(name);
-  values.forEach((v, i) => {
-    vulgaris[i].memoryRam = v;
-    db.prepare('INSERT OR REPLACE INTO collection (user_id, card_id, qty) VALUES (?, ?, 1)').run(uid, vulgaris[i].id);
-  });
-  return values.map((_, i) => vulgaris[i].id);
-}
-const tilesOf = name => JSON.parse(db.prepare('SELECT tiles FROM memory_sessions WHERE user_id = ?').get(userId(name)).tiles);
-const ramOf = name => db.prepare('SELECT ram FROM users WHERE id = ?').get(userId(name)).ram;
-const idx = (tiles, cardId) => tiles.map((t, i) => t === cardId ? i : -1).filter(i => i >= 0);
-
-test('memory : les anciennes routes du quiz n’existent plus', async () => {
-  const c = await signup('NoQuiz');
-  assert.equal((await c.post('/api/quiz/start')).status, 404);
-  const p = (await c.get('/api/profile')).data.profile;
-  assert.equal(p.penalty, undefined); assert.equal(p.bestQuizStreak, undefined); assert.equal(p.bestMemoryGain, 0);
-});
-
-test('memory : impossible de jouer sans assez de cartes Vulgaris différentes', async () => {
-  const c = await signup('Pauvre');
-  let r = await c.get('/api/memory');
-  assert.equal(r.data.canPlay, false); assert.equal(r.data.pairs, 0);
-  assert.equal((await c.post('/api/memory/start')).status, 400);
-  giveVulgaris('Pauvre', [4]); // une seule carte : pas assez
-  r = await c.get('/api/memory'); assert.equal(r.data.pairs, 1); assert.match(r.data.reason, /au moins 2/);
-  assert.equal((await c.post('/api/memory/start')).status, 400);
-  assert.equal((await c.post('/api/memory/flip', { index: 0 })).status, 400); // aucune partie
-});
-
-test('memory : la grille est doublée, mélangée, et son contenu ne fuit jamais au démarrage', async () => {
-  const c = await signup('Joueur1');
-  const ids = giveVulgaris('Joueur1', [5, 3, 2, 1]);
-  // les cartes non Vulgaris ne comptent pas
-  const rare = cards.find(x => x.rarete !== 'vulgaris');
-  db.prepare('INSERT INTO collection (user_id, card_id, qty) VALUES (?, ?, 3)').run(userId('Joueur1'), rare.id);
-
-  const pre = (await c.get('/api/memory')).data;
-  assert.equal(pre.pairs, 4); assert.equal(pre.maxRam, 11); // gain max = somme des valeurs des paires (5+3+2+1)
-
-  const start = await c.post('/api/memory/start');
-  assert.equal(start.status, 200);
-  assert.equal(start.data.tiles, 8); assert.equal(start.data.pairs, 4); assert.equal(start.data.maxRam, 11);
-  const body = JSON.stringify(start.data);
-  for (const id of [...ids, rare.id]) assert.ok(!body.includes(id), 'identité de carte divulguée au démarrage');
-  const tiles = tilesOf('Joueur1');
-  assert.equal(tiles.length, 8);
-  for (const id of ids) assert.equal(idx(tiles, id).length, 2); // chaque carte exactement en double
-  assert.ok(!tiles.includes(rare.id));
-});
-
-test('memory : paires, erreurs (prix de la 1re carte), plancher à 0 et fin de partie', async () => {
-  const c = await signup('Joueur2');
-  const [A, B, C, D] = giveVulgaris('Joueur2', [5, 3, 2, 1]);
-  await c.post('/api/memory/start');
-  const t = tilesOf('Joueur2');
-  const start = ramOf('Joueur2');
-  const flip = (i) => c.post('/api/memory/flip', { index: i });
-
-  // a) Erreur avec cagnotte vide : rien n'est retiré (le gain net ne peut pas être négatif)
-  let r = await flip(idx(t, B)[0]); assert.equal(r.data.result, 'first'); assert.equal(r.data.cardId, B);
-  r = await flip(idx(t, C)[0]);
-  assert.equal(r.data.result, 'miss'); assert.equal(r.data.penalty, 3); assert.equal(r.data.loss, 0);
-  assert.equal(r.data.second.cardId, C); assert.equal(ramOf('Joueur2'), start);
-
-  // b) Paire A trouvée : +5
-  await flip(idx(t, A)[0]); r = await flip(idx(t, A)[1]);
-  assert.equal(r.data.result, 'match'); assert.equal(r.data.gain, 5); assert.equal(r.data.earned, 5);
-  assert.equal(ramOf('Joueur2'), start + 5);
-
-  // c) Erreur : 1re carte = B (3), 2e = C (2) → on retire 3 (prix de la paire de la 1re carte), pas 2
-  await flip(idx(t, B)[0]); r = await flip(idx(t, C)[0]);
-  assert.equal(r.data.result, 'miss'); assert.equal(r.data.penalty, 3); assert.equal(r.data.loss, 3);
-  assert.equal(r.data.earned, 2); assert.equal(ramOf('Joueur2'), start + 2);
-
-  // d) Nouvelle erreur : pénalité 3 mais cagnotte = 2 → on ne retire que 2
-  await flip(idx(t, B)[0]); r = await flip(idx(t, D)[0]);
-  assert.equal(r.data.penalty, 3); assert.equal(r.data.loss, 2); assert.equal(r.data.earned, 0);
-  assert.equal(ramOf('Joueur2'), start); assert.equal(r.data.errors, 3);
-
-  // e) Cases déjà appariées ou déjà retournées : refusées
-  assert.equal((await flip(idx(t, A)[0])).status, 400);
-  await flip(idx(t, B)[0]);
-  assert.equal((await flip(idx(t, B)[0])).status, 400);
-  assert.equal((await flip(-1)).status, 400); assert.equal((await flip(1000)).status, 400); assert.equal((await flip(8)).status, 400);
-  r = await flip(idx(t, B)[1]); assert.equal(r.data.gain, 3);
-
-  // f) Fin de partie
-  await flip(idx(t, C)[0]); await flip(idx(t, C)[1]);
-  await flip(idx(t, D)[0]); r = await flip(idx(t, D)[1]);
-  // Net = 11 (maximum : 5+3+2+1) − 5 perdus en erreurs (3 puis 2) = 6
-  assert.equal(r.data.finished, true); assert.equal(r.data.earned, 6);
-  assert.equal(ramOf('Joueur2'), start + 6);
-  assert.equal(r.data.profile.bestMemoryGain, 6);
-  assert.equal((await flip(0)).status, 400); // session terminée
-  assert.equal(db.prepare('SELECT COUNT(*) n FROM memory_sessions WHERE user_id = ?').get(userId('Joueur2')).n, 0);
-});
-
-test('memory : le client ne peut pas imposer un gain, et abandonner garde la RAM déjà gagnée', async () => {
-  const c = await signup('Joueur3');
-  const [A] = giveVulgaris('Joueur3', [7, 1]);
-  await c.post('/api/memory/start'); const t = tilesOf('Joueur3'); const start = ramOf('Joueur3');
-  await c.post('/api/memory/flip', { index: idx(t, A)[0], gain: 9999, matched: true });
-  const r = await c.post('/api/memory/flip', { index: idx(t, A)[1], gain: 9999 });
-  assert.equal(r.data.gain, 7);
-  const q = await c.post('/api/memory/quit');
-  assert.equal(q.data.earned, 7); assert.equal(q.data.profile.ram, start + 7); assert.equal(q.data.profile.bestMemoryGain, 7);
-  assert.equal((await c.post('/api/memory/flip', { index: 0 })).status, 400);
-  // Relancer remplace proprement une partie en cours
-  await c.post('/api/memory/start'); await c.post('/api/memory/start');
-  assert.equal(db.prepare('SELECT COUNT(*) n FROM memory_sessions WHERE user_id = ?').get(userId('Joueur3')).n, 1);
-});
-
-test('memory : plafond quotidien de RAM', async () => {
-  const c = await signup('Joueur4');
-  const [A, B] = giveVulgaris('Joueur4', [5, 5]);
-  const saved = MEMORY.dailyRamCap; MEMORY.dailyRamCap = 7;
-  try {
-    await c.post('/api/memory/start'); const t = tilesOf('Joueur4'); const start = ramOf('Joueur4');
-    await c.post('/api/memory/flip', { index: idx(t, A)[0] });
-    let r = await c.post('/api/memory/flip', { index: idx(t, A)[1] });
-    assert.equal(r.data.gain, 5);
-    await c.post('/api/memory/flip', { index: idx(t, B)[0] });
-    r = await c.post('/api/memory/flip', { index: idx(t, B)[1] });
-    assert.equal(r.data.gain, 2); assert.equal(r.data.finished, true); // 7 - 5 = 2 restants
-    assert.equal(ramOf('Joueur4'), start + 7);
-    const pre = (await c.get('/api/memory')).data;
-    assert.equal(pre.canPlay, false); assert.match(pre.reason, /Plafond quotidien/);
-    assert.equal((await c.post('/api/memory/start')).status, 400);
-  } finally { MEMORY.dailyRamCap = saved; }
-});
-
-test('memory : valeur par défaut quand une carte n’a pas de memoryRam', async () => {
-  const c = await signup('Joueur5');
-  const uid = userId('Joueur5');
-  vulgaris[10].memoryRam = null; vulgaris[11].memoryRam = null;
-  for (const v of [vulgaris[10], vulgaris[11]]) db.prepare('INSERT INTO collection (user_id, card_id, qty) VALUES (?, ?, 1)').run(uid, v.id);
-  assert.equal((await c.get('/api/memory')).data.maxRam, 2 * MEMORY.defaultPairRam);
-});
-
-test('migration : une base créée avant le Memory est mise à jour sans perte', async () => {
-  const { execFileSync } = await import('node:child_process');
-  const { default: Database } = await import('better-sqlite3');
-  const oldPath = path.join(tmp, 'old.db');
-  const old = new Database(oldPath);
-  old.exec(`CREATE TABLE users (id INTEGER PRIMARY KEY AUTOINCREMENT, username TEXT NOT NULL, username_lower TEXT NOT NULL UNIQUE,
-    pass_hash TEXT NOT NULL, ram INTEGER NOT NULL DEFAULT 60, booster_count INTEGER NOT NULL DEFAULT 4, booster_ts INTEGER NOT NULL,
-    last_daily INTEGER NOT NULL DEFAULT 0, best_quiz_streak INTEGER NOT NULL DEFAULT 0, penalty_until INTEGER NOT NULL DEFAULT 0,
-    penalty_reduction REAL NOT NULL DEFAULT 0, quiz_day TEXT NOT NULL DEFAULT '', quiz_day_ram INTEGER NOT NULL DEFAULT 0, created_at TEXT NOT NULL);
-    CREATE TABLE quiz_sessions (user_id INTEGER PRIMARY KEY);
-    INSERT INTO users (username, username_lower, pass_hash, ram, booster_ts, created_at) VALUES ('Ancien','ancien','x',123,0,'2026-01-01');`);
-  old.close();
-  const out = execFileSync(process.execPath, ['--input-type=module', '-e', `
-    const { db } = await import(${JSON.stringify(new URL('../src/db.js', import.meta.url).href)});
-    const cols = db.prepare('PRAGMA table_info(users)').all().map(c => c.name);
-    const quiz = db.prepare("SELECT name FROM sqlite_master WHERE name='quiz_sessions'").get();
-    const mem = db.prepare("SELECT name FROM sqlite_master WHERE name='memory_sessions'").get();
-    const u = db.prepare('SELECT ram, best_memory_gain FROM users').get();
-    console.log(JSON.stringify({ cols: cols.filter(c => c.includes('memory')), quiz: !!quiz, mem: !!mem, u }));`],
-    { env: { ...process.env, DB_PATH: oldPath }, encoding: 'utf-8' });
-  const r = JSON.parse(out.trim().split('\n').pop());
-  assert.deepEqual(r.cols.sort(), ['best_memory_gain', 'memory_day', 'memory_day_ram']);
-  assert.equal(r.quiz, false); assert.equal(r.mem, true); assert.deepEqual(r.u, { ram: 123, best_memory_gain: 0 });
 });
