@@ -4,7 +4,7 @@ import express from 'express';
 import helmet from 'helmet';
 import cookieParser from 'cookie-parser';
 import rateLimit from 'express-rate-limit';
-import { config, ROOT } from './config.js';
+import { config } from './config.js';
 import { HttpError } from './errors.js';
 import { requireAuth } from './sessions.js';
 import { authRouter } from './routes/auth.js';
@@ -13,7 +13,7 @@ import { shopRouter } from './routes/shop.js';
 import { marketRouter } from './routes/market.js';
 import { tradesRouter } from './routes/trades.js';
 import { rankingRouter } from './routes/ranking.js';
-import { quizRouter } from './routes/quiz.js';
+import { memoryRouter } from './routes/memory.js';
 
 export function createApp() {
   const app = express();
@@ -52,8 +52,6 @@ export function createApp() {
   // Images des cartes : fichiers statiques uniquement (pas de listing, pas de dotfiles)
   app.use('/Image_TCG', express.static(config.imagesDir, { maxAge: '7d', index: false, dotfiles: 'ignore', fallthrough: false }));
 
-  app.get('/logo_carte.png', (req, res) => res.sendFile(path.join(ROOT, 'logo_carte.png'), { maxAge: '7d' }));
-
   // ----------------------------- API -----------------------------
   const api = express.Router();
   api.use(rateLimit({ windowMs: 60_000, limit: config.limits.api, standardHeaders: 'draft-7', legacyHeaders: false,
@@ -79,7 +77,7 @@ export function createApp() {
 
   api.use(authRouter);
   api.use(requireAuth);
-  api.use(gameRouter, shopRouter, marketRouter, tradesRouter, rankingRouter, quizRouter);
+  api.use(gameRouter, shopRouter, marketRouter, tradesRouter, rankingRouter, memoryRouter);
   api.use((req, res, next) => next(new HttpError(404, 'Route introuvable.')));
   app.use('/api', api);
   app.use('/api', (err, req, res, next) => { // eslint-disable-line no-unused-vars

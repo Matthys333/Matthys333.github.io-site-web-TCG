@@ -13,7 +13,6 @@ export const config = {
   port: Number(process.env.PORT) || 3000,
   dbPath: process.env.DB_PATH || path.join(ROOT, 'server/data/tcg.db'),
   cardsFile: path.join(ROOT, 'data/cards.json'),
-  quizFile: path.join(ROOT, 'server/data/quiz.json'),
   imagesDir: path.join(ROOT, 'Image_TCG'),
   clientDist: path.join(ROOT, 'client/dist'),
   // Derrière un proxy (Render, Railway, Fly…) : 1 saut de confiance

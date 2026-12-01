@@ -1,6 +1,6 @@
 import { db } from '../db.js';
 import { fail } from '../errors.js';
-import { BOOSTER, DAILY, QUIZ } from './constants.js';
+import { BOOSTER, DAILY } from './constants.js';
 
 export const getUserRow = id => db.prepare('SELECT * FROM users WHERE id = ?').get(id);
 export const findUserByName = name =>
@@ -50,20 +50,6 @@ export function boosterState(row, now = Date.now()) {
   return { count, ts, nextAt: count >= BOOSTER.max ? null : ts + BOOSTER.cooldownMs };
 }
 
-// ---------- Malus de drop ----------
-export function penaltyState(row, now = Date.now()) {
-  const active = row.penalty_until > now;
-  return {
-    active,
-    remainingMs: active ? row.penalty_until - now : 0,
-    reduction: active ? row.penalty_reduction : 0
-  };
-}
-export function applyPenalty(userId, reduction, now = Date.now()) {
-  db.prepare('UPDATE users SET penalty_until = ?, penalty_reduction = ? WHERE id = ?')
-    .run(now + QUIZ.penaltyMs, reduction, userId);
-}
-
 /** Profil renvoyé au client après (presque) chaque action. */
 export function buildProfile(userId, now = Date.now()) {
   const row = getUserRow(userId);
@@ -72,8 +58,7 @@ export function buildProfile(userId, now = Date.now()) {
     username: row.username,
     ram: row.ram,
     boosters: { count: b.count, max: BOOSTER.max, nextAt: b.nextAt },
-    penalty: penaltyState(row, now),
-    bestQuizStreak: row.best_quiz_streak,
+    bestMemoryGain: row.best_memory_gain ?? 0,
     dailyReadyAt: row.last_daily + DAILY.cooldownMs
   };
 }

@@ -4,8 +4,8 @@ import { randFloat, pick } from '../random.js';
 const pickFrom = (list) => pick(list.length ? list : cards);
 
 /** Tirage d'un booster : mêmes seuils qu'avant, mais calculé côté serveur avec un CSPRNG. */
-export function pullBoosterCard(penaltyReduction = 0) {
-  const rand = randFloat() * 100 + penaltyReduction * 100;
+export function pullBoosterCard() {
+  const rand = randFloat() * 100;
   let tier;
   if (rand < 0.01) tier = 'arcanus';
   else if (rand < 0.09) tier = 'mythicus';

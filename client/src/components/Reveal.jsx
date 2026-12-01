@@ -29,7 +29,7 @@ export default function Reveal({ packs, onClose }) {
               <div key={`${index}-${i}`} className="reveal-slot">
                 <TiltedCard
                   imageSrc="/logo_carte.png" altText="Dos de carte" captionText="Retourner la carte"
-                  containerWidth="190px" containerHeight="290px" imageWidth="190px" imageHeight="290px"
+                  containerWidth="240px" containerHeight="350px" imageWidth="240px" imageHeight="350px"
                   rotateAmplitude={10} showTooltip={false} flipped={open} onFlip={v => flip(i, v)}
                   backContent={<div className="reveal-face"><CardView card={card} /></div>}
                 />

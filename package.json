@@ -16,7 +16,8 @@
     "start": "npm run start -w server",
     "check:cards": "node tools/check-cards.js",
     "audit": "npm audit --omit=dev",
-    "test": "npm test -w server && npm run test:e2e -w client"
+    "test": "npm test -w server && npm run test:e2e -w client",
+    "memory:init": "node tools/init-memory-ram.js"
   },
   "devDependencies": {
     "concurrently": "^9.0.0"

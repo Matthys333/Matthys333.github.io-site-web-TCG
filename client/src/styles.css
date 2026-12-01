@@ -45,33 +45,55 @@ input:focus, select:focus, .btn:focus-visible { outline: 2px solid var(--blue); 
 .logo { display: flex; align-items: center; justify-content: center; gap: .7rem; font-size: 1.8rem; margin: 0 0 1rem; letter-spacing: .06em; }
 .auth-card h2 { margin: 0; }
 
-/* Cartes */
-.cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 1rem; margin: 1rem 0; }
-.card { position: relative; background: var(--panel); border: 2px solid var(--rc, var(--border)); border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 0 14px -6px var(--rc); }
-.card.dim { opacity: .38; filter: grayscale(.7); }
-.card-img { aspect-ratio: 3 / 4; background: #000; } .card-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.card-body { padding: .55rem .7rem .7rem; display: flex; flex-direction: column; gap: .2rem; }
-.card-name { font-size: .98rem; } .rarity-tag { color: var(--rc); font-size: .72rem; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; }
-.card-stats { display: flex; gap: .8rem; font-size: .85rem; } .card-desc { margin: .2rem 0 0; font-size: .78rem; color: var(--muted); }
-.card-qty { position: absolute; top: .4rem; right: .4rem; background: rgba(0,0,0,.75); border: 1px solid var(--rc); border-radius: 999px; padding: 0 .55rem; font-weight: 700; font-size: .8rem; }
-.recycle { margin: 0 .6rem .6rem; }
-.listing { padding: 0 .7rem .7rem; display: flex; flex-direction: column; gap: .3rem; font-size: .84rem; } .listing .price { font-weight: 800; color: var(--gold); font-size: 1.05rem; }
+/* Cartes « plein art » — design d'origine (css/cards.css) */
+.cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 25px; width: 100%; margin-top: 20px; justify-items: center; }
+.card-wrap { width: 240px; display: flex; flex-direction: column; gap: .55rem; }
+.tcg-card { position: relative; width: 240px; height: 350px; background-color: #0d1117; border-radius: 12px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,.7); display: flex; flex-direction: column; padding: 15px; border: 1px solid rgba(255,255,255,.2); transition: transform .2s, border-color .2s; font-family: 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+.tcg-card:hover { transform: translateY(-5px); border-color: #58a6ff; box-shadow: 0 15px 35px rgba(88,166,255,.4); }
+.card-bg-image { position: absolute; top: 30px; left: 0; width: 100%; height: calc(100% - 55px); object-fit: cover; z-index: 1; }
+.card-header-info { position: relative; z-index: 3; display: flex; justify-content: space-between; align-items: center; background-color: #0d1117; border-bottom: 2px dashed rgba(255,255,255,.3); margin: -15px -15px 0 -15px; padding: 15px 15px 8px 15px; }
+.tcg-card::after { content: ''; position: absolute; bottom: 0; left: 0; width: 100%; height: 60%; background: linear-gradient(to top, rgba(13,17,23,.95) 40%, rgba(13,17,23,.5) 75%, transparent); z-index: 2; pointer-events: none; }
+.card-name { font-size: 1.05rem; font-weight: bold; color: #fff; text-shadow: 0 2px 4px rgba(0,0,0,.8); }
+.card-rarity { font-size: .9rem; padding: 4px 10px; border-radius: 4px; font-weight: bold; }
+.card-stats { position: absolute; bottom: 10px; left: 15px; right: 15px; z-index: 3; display: flex; justify-content: space-between; background-color: rgba(13,17,23,.75); border: 1px solid rgba(255,255,255,.1); padding: 6px 10px; border-radius: 6px; font-size: .75rem; backdrop-filter: blur(4px); }
+.stat-cafe { color: #ffbd2e; font-weight: bold; } .stat-ram { color: #58a6ff; font-weight: bold; }
+.card-desc { position: absolute; bottom: 48px; left: 12px; right: 12px; z-index: 3; font-size: .65rem; color: #c9d1d9; font-family: sans-serif; line-height: 2; text-shadow: 0 1px 2px rgba(0,0,0,.8); margin: 0; }
+.card-quantity-badge { position: absolute; top: 52px; right: 12px; z-index: 4; background-color: rgba(13,17,23,.9); color: #fff; border: 1px solid rgba(255,255,255,.4); padding: 3px 8px; border-radius: 6px; font-size: .75rem; font-weight: bold; box-shadow: 0 2px 6px rgba(0,0,0,.8); }
+.tcg-card.locked { filter: grayscale(100%) brightness(.8); opacity: .5; border-color: rgba(255,255,255,.1) !important; }
+.tcg-card.locked:hover { transform: none; box-shadow: 0 10px 30px rgba(0,0,0,.7); border-color: rgba(255,255,255,.1) !important; }
+.tcg-card.locked .card-bg-image { opacity: .3; }
+.card-wrap > .btn { width: 100%; }
+.listing { padding: .2rem .1rem 0; display: flex; flex-direction: column; gap: .3rem; font-size: .84rem; } .listing .price { font-weight: 800; color: var(--gold); font-size: 1.05rem; }
 .listing input { width: 90px; }
 
 /* Révélation */
 .overlay { position: fixed; inset: 0; z-index: 50; background: rgba(1,4,9,.88); display: grid; place-items: center; padding: 1rem; overflow-y: auto; }
 .reveal { width: min(1100px, 100%); text-align: center; } .reveal-grid { display: flex; flex-wrap: wrap; gap: 1.2rem; justify-content: center; margin: 1rem 0 1.4rem; }
 .reveal-slot { display: flex; flex-direction: column; align-items: center; gap: .4rem; } .reveal-label { font-weight: 800; letter-spacing: .1em; text-transform: uppercase; min-height: 1.5rem; }
-.reveal-face { width: 100%; height: 100%; } .reveal-face .card { height: 100%; }
-.reveal-face .card-desc { display: none; }
+.reveal-face { width: 100%; height: 100%; } .reveal-face .card-wrap, .reveal-face .tcg-card { width: 100%; height: 100%; }
 
-/* Quiz */
-.quiz { width: min(620px, 100%); background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 1.4rem; display: flex; flex-direction: column; gap: .9rem; }
-.quiz h2 { margin: 0; } .quiz-q { font-size: 1.1rem; margin: .2rem 0; } .quiz-opts { display: grid; gap: .6rem; } .quiz-opt { text-align: left; padding: .8rem 1rem; }
-.timer { height: 6px; background: var(--panel2); border-radius: 99px; overflow: hidden; } .timer > div { height: 100%; background: var(--blue); transition: width .2s linear; }
+/* Memory */
+.memory { width: min(960px, 100%); max-height: 94vh; overflow-y: auto; background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 1.2rem; display: flex; flex-direction: column; gap: .8rem; }
+.memory h2 { margin: 0; }
+.mem-stats { display: flex; flex-wrap: wrap; gap: .5rem 1.4rem; align-items: center; padding: .6rem .9rem; background: var(--panel2); border-radius: 10px; }
+.mem-event { font-weight: 800; animation: mem-pop 1.1s ease-out forwards; } .mem-event.gain { color: var(--green); } .mem-event.loss { color: var(--red); }
+@keyframes mem-pop { 0% { opacity: 0; transform: translateY(6px) scale(.9); } 15% { opacity: 1; transform: none; } 80% { opacity: 1; } 100% { opacity: .0; } }
+.mem-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 10px; }
+.mem-tile { all: unset; box-sizing: border-box; cursor: pointer; aspect-ratio: 3 / 4; perspective: 700px; border-radius: 10px; }
+.mem-tile:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+.mem-tile:disabled { cursor: default; }
+.mem-inner { position: relative; display: block; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform .45s; }
+.mem-tile.flipped .mem-inner { transform: rotateY(180deg); }
+.mem-face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; border-radius: 10px; overflow: hidden; border: 2px solid var(--border); background: #0d1117; display: flex; flex-direction: column; }
+.mem-back { align-items: center; justify-content: center; } .mem-back img { width: 70%; opacity: .85; }
+.mem-tile:hover:not(:disabled) .mem-back { border-color: var(--blue); box-shadow: 0 0 12px -2px var(--blue); }
+.mem-front { transform: rotateY(180deg); } .mem-front img { width: 100%; flex: 1; min-height: 0; object-fit: cover; }
+.mem-name { font-size: .66rem; padding: .25rem .3rem; text-align: center; background: #0d1117; color: #fff; line-height: 1.15; }
+.mem-tile.matched .mem-front { border-color: var(--green) !important; box-shadow: 0 0 14px -2px var(--green); }
+.mem-done { margin-top: .4rem; text-align: center; padding: 1.2rem !important; } .mem-done h3 { font-size: 1.5rem; margin: 0; }
 
 /* Échanges / tableau / boutique */
-.trade { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; } .trade-side { width: 190px; } .trade-arrow { font-size: 2rem; color: var(--muted); } .trade-action { margin-left: auto; }
+.trade { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; } .trade-side { width: 240px; } .trade-arrow { font-size: 2rem; color: var(--muted); } .trade-action { margin-left: auto; }
 .odds { margin: .4rem 0 .8rem; padding-left: 1.1rem; color: var(--muted); font-size: .88rem; }
 .table { width: 100%; border-collapse: collapse; margin: 1rem 0; background: rgba(22,27,34,.9); border-radius: 12px; overflow: hidden; }
 .table th, .table td { padding: .6rem .9rem; text-align: left; border-bottom: 1px solid var(--border); } .table th { color: var(--muted); font-size: .8rem; text-transform: uppercase; }

@@ -20,11 +20,9 @@ CREATE TABLE IF NOT EXISTS users (
   booster_count     INTEGER NOT NULL DEFAULT 4  CHECK (booster_count >= 0),
   booster_ts        INTEGER NOT NULL,
   last_daily        INTEGER NOT NULL DEFAULT 0,
-  best_quiz_streak  INTEGER NOT NULL DEFAULT 0,
-  penalty_until     INTEGER NOT NULL DEFAULT 0,
-  penalty_reduction REAL    NOT NULL DEFAULT 0,
-  quiz_day          TEXT    NOT NULL DEFAULT '',
-  quiz_day_ram      INTEGER NOT NULL DEFAULT 0,
+  best_memory_gain  INTEGER NOT NULL DEFAULT 0,
+  memory_day        TEXT    NOT NULL DEFAULT '',
+  memory_day_ram    INTEGER NOT NULL DEFAULT 0,
   created_at        TEXT    NOT NULL
 );
 
@@ -65,17 +63,28 @@ CREATE TABLE IF NOT EXISTS market (
 );
 CREATE INDEX IF NOT EXISTS idx_market_end ON market(end_time);
 
--- Session de quiz : la question en cours (et l'ordre mélangé des options) reste côté serveur.
-CREATE TABLE IF NOT EXISTS quiz_sessions (
-  user_id       INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
-  started_at    INTEGER NOT NULL,
-  answered      INTEGER NOT NULL DEFAULT 0,
-  asked         TEXT    NOT NULL DEFAULT '[]',
-  pending_id    TEXT,
-  pending_order TEXT,
-  pending_at    INTEGER
+-- Partie de Memory en cours. La colonne tiles (l identité de chaque case) ne quitte JAMAIS le serveur :
+-- le client ne voit une carte qu'au moment où il la retourne.
+CREATE TABLE IF NOT EXISTS memory_sessions (
+  user_id    INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+  tiles      TEXT    NOT NULL,
+  matched    TEXT    NOT NULL DEFAULT '[]',
+  pending    INTEGER,
+  earned     INTEGER NOT NULL DEFAULT 0,
+  errors     INTEGER NOT NULL DEFAULT 0,
+  max_ram    INTEGER NOT NULL,
+  started_at INTEGER NOT NULL
 );
 `);
+
+// --- Migration d'une base créée avant le Memory (quiz supprimé) ---
+const userCols = new Set(db.prepare('PRAGMA table_info(users)').all().map(c => c.name));
+for (const [col, ddl] of [
+  ['best_memory_gain', 'INTEGER NOT NULL DEFAULT 0'],
+  ['memory_day', "TEXT NOT NULL DEFAULT ''"],
+  ['memory_day_ram', 'INTEGER NOT NULL DEFAULT 0']
+]) if (!userCols.has(col)) db.exec(`ALTER TABLE users ADD COLUMN ${col} ${ddl}`);
+db.exec('DROP TABLE IF EXISTS quiz_sessions');
 
 /** Exécute `fn` dans une transaction IMMEDIATE : tout réussit ou rien n'est écrit. */
 export const atomic = fn => db.transaction(fn).immediate();
