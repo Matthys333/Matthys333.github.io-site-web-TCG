@@ -27,6 +27,7 @@ export default function MemoryModal({ onClose }) {
   const [error, setError] = useState('');
   const active = useRef(false);
   const started = useRef(false);
+  const box = useRef(null);
 
   const begin = useCallback(async () => {
     setError(''); setDone(null); setShown({}); setMatched(new Set()); setPending(null);
@@ -43,6 +44,11 @@ export default function MemoryModal({ onClose }) {
     started.current = true;
     begin();
   }, [begin]);
+
+  // À la fin de la partie, on remonte en haut pour montrer le résultat
+  useEffect(() => {
+    if (done && box.current) box.current.scrollTop = 0;
+  }, [done]);
 
   const flip = async (i) => {
     if (busy || done || !game || matched.has(i) || i === pending) return;
@@ -79,17 +85,13 @@ export default function MemoryModal({ onClose }) {
 
   return (
     <div className="overlay" role="dialog" aria-modal="true" aria-label="Memory RAM">
-      <div className="memory">
-        <div className="row between wrap gap">
-          <h2>🧩 Memory RAM</h2>
-          <button className="btn small" onClick={close}>{done ? 'Fermer' : 'Abandonner (je garde ma cagnotte)'}</button>
-        </div>
-
-        {error && !game && <p className="feedback err" role="alert">{error}</p>}
-        {!game && !error && <p className="muted">Préparation de la partie…</p>}
-
-        {game && (
-          <>
+      <div className="memory" ref={box}>
+        <div className="mem-head">
+          <div className="row between wrap gap">
+            <h2>🧩 Memory RAM</h2>
+            <button className="btn small" onClick={close}>{done ? 'Fermer' : 'Abandonner (je garde ma cagnotte)'}</button>
+          </div>
+          {game && (
             <div className="mem-stats">
               <span>🎯 Gain maximum : <b>{game.maxRam} RAM</b>{capped && <small className="muted"> (plafond du jour : {game.dailyRemaining})</small>}</span>
               <span>💰 Cagnotte : <b>{earned} RAM</b></span>
@@ -97,8 +99,30 @@ export default function MemoryModal({ onClose }) {
               <span>❌ Erreurs : <b>{errors}</b></span>
               {event && <span key={event.key} className={`mem-event ${event.kind}`} aria-live="polite">{event.text}</span>}
             </div>
+          )}
+        </div>
+
+        {error && !game && <p className="feedback err" role="alert">{error}</p>}
+        {!game && !error && <p className="muted">Préparation de la partie…</p>}
+
+        {game && (
+          <>
             <p className="muted small">Retourne deux cartes : si c’est la même, tu gagnes la valeur de la paire. Une erreur te fait perdre la valeur de la paire de la <b>première</b> carte retournée (sans jamais descendre sous 0 pour cette partie).</p>
             {error && <p className="feedback err" role="alert">{error}</p>}
+
+            {done && (
+              <SpotlightCard className="mem-done" spotlightColor={done.errors === 0 ? '#e3b341' : '#58a6ff'} intensity={0.2}>
+                <h3>{done.errors === 0
+                  ? <GradientText colors={['#e3b341', '#ffffff', '#e3b341']} animationSpeed={4}>Sans faute !</GradientText>
+                  : 'Partie terminée'}</h3>
+                <p className="big"><CountUp key={done.earned} from={0} to={done.earned} duration={1} trigger="mount" /> <span className="muted">RAM gagnés</span></p>
+                <p className="muted">Maximum possible : {game.maxRam} RAM • {done.errors} erreur{done.errors > 1 ? 's' : ''}</p>
+                <div className="row center gap">
+                  <button className="btn primary" onClick={begin}>Rejouer</button>
+                  <button className="btn" onClick={close}>Fermer</button>
+                </div>
+              </SpotlightCard>
+            )}
 
             <div className="mem-grid">
               {Array.from({ length: total }, (_, i) => {
@@ -122,19 +146,6 @@ export default function MemoryModal({ onClose }) {
           </>
         )}
 
-        {done && (
-          <SpotlightCard className="mem-done" spotlightColor={done.errors === 0 ? '#e3b341' : '#58a6ff'} intensity={0.2}>
-            <h3>{done.errors === 0
-              ? <GradientText colors={['#e3b341', '#ffffff', '#e3b341']} animationSpeed={4}>Sans faute !</GradientText>
-              : 'Partie terminée'}</h3>
-            <p className="big"><CountUp key={done.earned} from={0} to={done.earned} duration={1} trigger="mount" /> <span className="muted">RAM gagnés</span></p>
-            <p className="muted">Maximum possible : {game.maxRam} RAM • {done.errors} erreur{done.errors > 1 ? 's' : ''}</p>
-            <div className="row center gap">
-              <button className="btn primary" onClick={begin}>Rejouer</button>
-              <button className="btn" onClick={close}>Fermer</button>
-            </div>
-          </SpotlightCard>
-        )}
       </div>
     </div>
   );

@@ -7,7 +7,8 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "test:e2e": "vite build -c vite.test.config.js && node --test e2e.test.mjs"
+    "test:e2e": "vite build -c vite.test.config.js && node --test e2e.test.mjs",
+    "test:css": "node --test css-classes.test.mjs"
   },
   "dependencies": {
     "motion": "^12.23.12",
