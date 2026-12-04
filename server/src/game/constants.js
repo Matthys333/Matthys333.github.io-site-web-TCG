@@ -41,16 +41,12 @@ export const PACKS = {
   }
 };
 
-export const QUIZ = {
-  penaltyMs: 15 * MINUTE,
-  wrongPenalty: 0.10,
-  cheatPenalty: 0.30,
-  streakBonusAt: 10,
-  reward: 5,
-  bonusReward: 10,
-  hardcoreAfter: 10,
-  questionTimeLimitMs: 45 * SECOND,
-  dailyRamCap: 300
+// Memory RAM : paires de cartes Vulgaris possédées. La valeur d'une paire = champ `memoryRam` de la carte
+// dans data/cards.json (à défaut : defaultPairRam).
+export const MEMORY = {
+  minPairs: 2,          // nombre minimal de cartes Vulgaris différentes pour jouer
+  dailyRamCap: 300,     // plafond de RAM nette gagnée au Memory par jour (UTC) ; null = illimité
+  defaultPairRam: 1     // valeur d'une paire dont la carte n'a pas de `memoryRam`
 };
 
 export const MARKET = { maxPrice: 1_000_000, defaultMinutes: 5, maxMinutes: 24 * 60, maxListingsPerUser: 20 };

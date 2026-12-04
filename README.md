@@ -1,6 +1,6 @@
 # TCG L2 Info
 
-Jeu de cartes à collectionner de la promo : boosters, boutique, marché aux enchères, échanges, quiz RAM, classement.
+Jeu de cartes à collectionner de la promo : boosters, boutique, marché aux enchères, échanges, Memory RAM, classement.
 
 **Architecture** : serveur **Node/Express + SQLite** (toute la logique de jeu) + front **React/Vite** avec les composants **[ReactBits](https://reactbits.dev)**.
 Un seul service sert l'API, le front et les images : une seule origine (cookies, CSP et CSRF simples).
@@ -33,6 +33,14 @@ La base SQLite doit être sur un **volume persistant** (`DB_PATH`) et sauvegard�
 ## Ajouter un composant ReactBits
 Copier `src/content/<Catégorie>/<Nom>/` du dépôt [react-bits](https://github.com/DavidHDev/react-bits) dans `client/src/reactbits/`
 (variante JS + CSS), ou : `npx shadcn@latest add @react-bits/<Nom>-JS-CSS` depuis `client/`. Licence : MIT + Commons Clause.
+
+## Memory RAM (gagner de la RAM)
+Le joueur retourne des cartes **Vulgaris qu'il possède** : chacune est doublée pour la partie (une carte = une paire).
+- **Gain** : trouver une paire rapporte la valeur de cette paire. **Gain maximum d'une partie** = somme des valeurs de toutes ses paires.
+- **Erreur** : on perd la valeur de la paire de la **première** carte retournée, sans jamais descendre sous 0 pour la partie (le gain net ne peut pas être négatif).
+- **Valeur d'une paire** : champ `memoryRam` (entier ≥ 0) de la carte dans `data/cards.json`. `npm run memory:init [valeur]` crée le champ sur toutes les Vulgaris qui n'en ont pas (sans rien écraser) ; `npm run check:cards` signale celles qui n'en ont pas (valeur par défaut utilisée).
+- **Réglages** : `MEMORY` dans `server/src/game/constants.js` (`minPairs`, `dailyRamCap`, `defaultPairRam`).
+- La grille est mélangée et conservée **côté serveur** ; le navigateur ne voit une carte qu'une fois retournée.
 
 ## Ajouter des cartes
 Déposer l'image dans `Image_TCG/cards/`, lancer `node tools/watcher.js` (ou éditer `data/cards.json`), puis `npm run check:cards`.

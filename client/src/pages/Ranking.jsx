@@ -7,7 +7,7 @@ const TABS = [
   ['ram', '🪙 RAM', 'ram', 'RAM'],
   ['rarity', '💎 Rareté', 'rarityScore', 'Points'],
   ['power', '⚡ Puissance', 'deckPowerScore', 'Puissance'],
-  ['quiz', '🧠 Quiz', 'bestQuizStreak', 'Meilleure série']
+  ['memory', '🧩 Memory', 'bestMemoryGain', 'Meilleur gain']
 ];
 const MEDALS = ['🥇', '🥈', '🥉'];
 

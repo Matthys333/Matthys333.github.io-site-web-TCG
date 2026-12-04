@@ -1,22 +1,24 @@
 import { useState } from 'react';
 import { api } from '../api.js';
 import { useAuth } from '../auth.jsx';
-import { useNow } from '../hooks.js';
+import { useLoad, useNow } from '../hooks.js';
 import { formatDuration } from '../rarity.js';
 import SpotlightCard from '../reactbits/SpotlightCard.jsx';
 import GradientText from '../reactbits/GradientText.jsx';
 import Reveal from '../components/Reveal.jsx';
-import QuizModal from '../components/QuizModal.jsx';
+import MemoryModal from '../components/MemoryModal.jsx';
 
 export default function Home() {
   const { profile, sync } = useAuth();
   const now = useNow();
   const [packs, setPacks] = useState(null);
-  const [quiz, setQuiz] = useState(false);
+  const [memoryOpen, setMemoryOpen] = useState(false);
+  const memory = useLoad(() => api.get('/memory'));
   const [msg, setMsg] = useState('');
   const [busy, setBusy] = useState(false);
 
-  const { boosters, penalty } = profile;
+  const { boosters } = profile;
+  const m = memory.data;
   const dailyLeft = profile.dailyReadyAt - now;
 
   const run = async (fn) => {
@@ -36,11 +38,6 @@ export default function Home() {
     <>
       <h1><GradientText colors={['#58a6ff', '#bc8cff', '#58a6ff']} animationSpeed={6}>Bienvenue, {profile.username}</GradientText></h1>
 
-      {penalty.active && (
-        <div className="banner warn">
-          ⚠️ Malus actif : −{Math.round(penalty.reduction * 100)} % sur les cartes de haute rareté pendant encore {formatDuration(penalty.remainingMs - 0)}.
-        </div>
-      )}
       {msg && <div className="banner">{msg}</div>}
 
       <div className="grid-3">
@@ -63,14 +60,20 @@ export default function Home() {
         </SpotlightCard>
 
         <SpotlightCard className="panel" spotlightColor="#3fb950" intensity={0.16}>
-          <h2>🧠 Quiz RAM</h2>
-          <p className="muted">Enchaîne les bonnes réponses : +5 RAM, puis +10 dès 10 d’affilée. Meilleure série : <b>{profile.bestQuizStreak}</b></p>
-          <button className="btn primary" disabled={busy} onClick={() => setQuiz(true)}>Lancer le quiz</button>
+          <h2>🧩 Memory RAM</h2>
+          {m ? (
+            <p className="muted">
+              Retrouve les paires de tes cartes Vulgaris : <b>{m.pairs}</b> paire{m.pairs > 1 ? 's' : ''} dans ton jeu, jusqu’à <b>{m.maxRam} RAM</b> à gagner.
+              {profile.bestMemoryGain > 0 && <> Meilleur gain : <b>{profile.bestMemoryGain}</b>.</>}
+            </p>
+          ) : <p className="muted">Chargement…</p>}
+          {m?.reason && <p className="muted small">{m.reason}</p>}
+          <button className="btn primary" disabled={busy || !m?.canPlay} onClick={() => setMemoryOpen(true)}>Lancer le Memory</button>
         </SpotlightCard>
       </div>
 
       {packs && <Reveal packs={packs} onClose={() => setPacks(null)} />}
-      {quiz && <QuizModal onClose={() => setQuiz(false)} />}
+      {memoryOpen && <MemoryModal onClose={() => { setMemoryOpen(false); memory.reload(); }} />}
     </>
   );
 }

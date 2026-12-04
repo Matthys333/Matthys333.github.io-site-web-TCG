@@ -133,16 +133,57 @@ test('Échanges et Classement se rendent', async () => {
   assert.match($('table.table').textContent, /Testeur/);
 });
 
-test('Quiz : question servie sans réponse, réponse corrigée par le serveur', async () => {
+test('Memory : overlay, paire trouvée, erreur pénalisée, fin de partie', async () => {
+  // On garantit au joueur au moins 3 cartes Vulgaris différentes (le tirage des boosters est aléatoire)
+  const uid = db.prepare("SELECT id FROM users WHERE username='Testeur'").get().id;
+  const vul = JSON.parse(fs.readFileSync(new URL('../data/cards.json', import.meta.url), 'utf-8')).filter(c => String(c.rarete).toLowerCase() === 'vulgaris');
+  for (const c of vul.slice(0, 3)) db.prepare('INSERT INTO collection (user_id, card_id, qty) VALUES (?, ?, 1) ON CONFLICT(user_id, card_id) DO NOTHING').run(uid, c.id || c.nom);
+  const vulIds = new Set(vul.map(c => c.id || c.nom));
+  const pairs = db.prepare('SELECT card_id FROM collection WHERE user_id = ?').all(uid).filter(r => vulIds.has(r.card_id)).length;
+  const ram = () => db.prepare('SELECT ram FROM users WHERE id = ?').get(uid).ram;
+  const start = ram();
+
   await goto('Accueil');
-  click(await until(() => byText('button', 'Lancer le quiz'), 'bouton quiz'));
-  await until(() => $('.quiz-q'), 'question');
-  assert.equal($$('.quiz-opt').length, 3);
-  click($$('.quiz-opt')[0]);
-  await until(() => $('.feedback'), 'verdict');
-  assert.match($('.feedback').textContent, /Bonne réponse|Mauvaise réponse/);
-  click(byText('button', 'Arrêter') || byText('button', 'Fermer'));
-  await until(() => !$('.quiz'), 'fermeture du quiz');
+  const launch = await until(() => { const b = byText('button', 'Lancer le Memory'); return b && !b.disabled && b; }, 'bouton Memory actif');
+  assert.match(doc.body.textContent, new RegExp(`${pairs} paires? dans ton jeu`));
+  click(launch);
+  await until(() => $$('.mem-tile').length === pairs * 2, 'grille de ' + pairs * 2 + ' cases');
+  assert.match($('.mem-stats').textContent, /Gain maximum/);
+  assert.ok($$('.mem-tile.flipped').length === 0, 'toutes les cartes démarrent face cachée');
+
+  const tiles = JSON.parse(db.prepare('SELECT tiles FROM memory_sessions WHERE user_id = ?').get(uid).tiles);
+  const tile = i => $$('.mem-tile')[i];
+  const flip = async i => { click(tile(i)); await until(() => tile(i).classList.contains('flipped'), `case ${i} retournée`); };
+  const twin = i => tiles.findIndex((t, j) => t === tiles[i] && j !== i);
+
+  // Une paire trouvée : +1 RAM (valeur par défaut) et les deux cases restent retournées
+  await flip(0); click(tile(twin(0))); 
+  await until(() => tile(0).classList.contains('matched') && tile(twin(0)).classList.contains('matched'), 'paire validée');
+  assert.equal(ram(), start + 1);
+  await until(() => /1 \/ \d+/.test($('.mem-stats').textContent) && $('.mem-event.gain'), 'compteur de paires + gain');
+
+  // Une erreur : deux cartes différentes → on retire le prix de la paire (plafonné à la cagnotte), puis elles se recachent
+  const free = tiles.map((_, i) => i).filter(i => i !== 0 && i !== twin(0));
+  const a = free[0], b = free.find(i => tiles[i] !== tiles[a]);
+  await flip(a); click(tile(b));
+  await until(() => $('.mem-event.loss'), 'message de perte');
+  assert.equal(ram(), start);                       // 1 gagné puis 1 perdu
+  await until(() => $$('.mem-tile.flipped').length === 2, 'seules les 2 cases de la paire trouvée restent visibles', 4000);
+
+  // On termine la partie
+  const matchedIds = new Set([tiles[0]]);
+  for (let i = 0; i < tiles.length; i++) {
+    if (matchedIds.has(tiles[i])) continue;
+    matchedIds.add(tiles[i]);
+    await flip(i); click(tile(twin(i)));
+    await until(() => tile(twin(i)).classList.contains('matched'), 'paire ' + i);
+  }
+  await until(() => byText('h3', 'Partie terminée') || byText('h3', 'Sans faute'), 'écran de fin');
+  assert.match($('.mem-done').textContent, /RAM gagnés/);
+  assert.equal(ram(), start + pairs - 1);           // `pairs` paires à 1 RAM, moins 1 RAM d'erreur
+  assert.equal(db.prepare('SELECT best_memory_gain AS b FROM users WHERE id = ?').get(uid).b, pairs - 1);
+  click(byText('button', 'Fermer'));
+  await until(() => !$('.memory'), 'fermeture de l’overlay');
 });
 
 test('déconnexion → retour à la connexion, session invalidée côté serveur', async () => {

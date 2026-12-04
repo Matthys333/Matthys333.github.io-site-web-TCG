@@ -2,7 +2,7 @@
 
 ## Modèle
 Le navigateur n'est **jamais** digne de confiance : il n'envoie que des intentions (« ouvrir un booster », « acheter le pack pro »).
-Le serveur décide de tout : prix, stock de boosters, tirages (CSPRNG), correction du quiz, propriété des cartes, enchères.
+Le serveur décide de tout : prix, stock de boosters, tirages (CSPRNG), résultats du Memory, propriété des cartes, enchères.
 
 ## Mesures en place
 | Risque | Protection |
@@ -13,7 +13,7 @@ Le serveur décide de tout : prix, stock de boosters, tirages (CSPRNG), correcti
 | CSRF | SameSite + contrôle de l'en-tête `Origin` + `Content-Type: application/json` obligatoire |
 | XSS | React échappe tout ; pseudo limité à `[A-Za-z0-9_-]{3,20}` ; CSP `script-src 'self'` (aucun script inline) |
 | Injection SQL | requêtes préparées uniquement (better-sqlite3) ; entrées validées avec zod |
-| Triche | prix/probabilités/réponses côté serveur ; transactions atomiques ; plafond quotidien de RAM de quiz ; délai par question |
+| Triche | prix, probabilités, tirages et résultats du Memory calculés côté serveur ; la grille du Memory ne quitte jamais le serveur (une carte n'est révélée qu'au retournement) ; transactions atomiques ; plafond quotidien de RAM gagnée au Memory |
 | Clic-jacking / MIME | `frame-ancestors 'none'`, `X-Content-Type-Options: nosniff`, HSTS en production |
 | Fuite de fichiers | seuls `/Image_TCG`, `/assets` et le build du front sont servis ; `data/`, `server/`, dotfiles → 404 |
 | Dépendances | `npm audit` en CI, Dependabot hebdomadaire |

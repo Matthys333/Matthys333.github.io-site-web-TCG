@@ -4,7 +4,7 @@ import { ah, fail, parse, z } from '../errors.js';
 import { cards, cardById, hasCard } from '../catalog.js';
 import { BOOSTER, DAILY, RECYCLE_VALUES } from '../game/constants.js';
 import {
-  addCard, boosterState, buildProfile, getCollection, getUserRow, gainRam, penaltyState, removeCard
+  addCard, boosterState, buildProfile, getCollection, getUserRow, gainRam, removeCard
 } from '../game/state.js';
 import { pullBoosterCard } from '../game/pull.js';
 
@@ -28,10 +28,9 @@ gameRouter.post('/boosters/open', ah((req, res) => {
     const ts = stock.count >= BOOSTER.max ? now : stock.ts; // le chrono repart dès qu'on quitte le stock max
     db.prepare('UPDATE users SET booster_count = ?, booster_ts = ? WHERE id = ?').run(stock.count - n, ts, req.user.id);
 
-    const reduction = penaltyState(row, now).reduction;
     const packs = [];
     for (let i = 0; i < n; i++) {
-      const pack = Array.from({ length: BOOSTER.cardsPerBooster }, () => pullBoosterCard(reduction));
+      const pack = Array.from({ length: BOOSTER.cardsPerBooster }, () => pullBoosterCard());
       pack.forEach(c => addCard(req.user.id, c.id));
       packs.push(pack);
     }

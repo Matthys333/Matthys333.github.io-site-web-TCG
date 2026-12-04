@@ -20,6 +20,8 @@ function load() {
       rang: c.rangApparition ?? null,
       image: '/' + encodeURI(String(c.image || '').replace(/^\/+/, '')),
       description: String(c.description || ''),
+      // Valeur (en RAM) de la paire de cette carte au Memory ; null = valeur par défaut
+      memoryRam: Number.isInteger(c.memoryRam) && c.memoryRam >= 0 ? c.memoryRam : null,
       stats: {
         cafe: Number(c.stats?.cafe) || 0,
         ram: Number(c.stats?.ram ?? c.stats?.ects) || 0

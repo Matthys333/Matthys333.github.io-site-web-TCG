@@ -13,7 +13,7 @@ import { shopRouter } from './routes/shop.js';
 import { marketRouter } from './routes/market.js';
 import { tradesRouter } from './routes/trades.js';
 import { rankingRouter } from './routes/ranking.js';
-import { quizRouter } from './routes/quiz.js';
+import { memoryRouter } from './routes/memory.js';
 
 export function createApp() {
   const app = express();
@@ -77,7 +77,7 @@ export function createApp() {
 
   api.use(authRouter);
   api.use(requireAuth);
-  api.use(gameRouter, shopRouter, marketRouter, tradesRouter, rankingRouter, quizRouter);
+  api.use(gameRouter, shopRouter, marketRouter, tradesRouter, rankingRouter, memoryRouter);
   api.use((req, res, next) => next(new HttpError(404, 'Route introuvable.')));
   app.use('/api', api);
   app.use('/api', (err, req, res, next) => { // eslint-disable-line no-unused-vars
