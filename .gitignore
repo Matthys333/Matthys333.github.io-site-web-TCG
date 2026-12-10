@@ -1,5 +1,20 @@
-<<<<<<< HEAD
-/server
-=======
-server/
->>>>>>> main
+# Dépendances et builds
+node_modules/
+client/dist/
+client/dist-test/
+
+# Données locales : base SQLite (comptes joueurs), ne jamais publier
+*.db
+*.db-shm
+*.db-wal
+server/data/*.db*
+
+# Anciennes données de la version statique (contenaient des mots de passe en clair)
+data/users.json
+data/market.json
+data/trades.json
+
+# Secrets et logs
+.env
+.env.*
+*.log
